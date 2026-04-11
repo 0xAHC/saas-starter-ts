@@ -1,0 +1,137 @@
+# CLAUDE.md
+
+Guidance for Claude Code working on this SaaS starter — a TanStack Start template
+
+## Stack
+
+- **Runtime & package manager**: Bun
+- **Framework**: TanStack Start (SSR + file-based routing on Vite + React 19)
+- **Database**: PostgreSQL via Drizzle ORM (`drizzle-orm/bun-sql` at runtime; `postgres` is a `devDependency` for drizzle-kit's CLI only)
+- **Auth**: better-auth with the Drizzle adapter (pluralized tables, custom base62 nanoid PKs)
+- **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`
+- **Linter/formatter**: Ultracite wrapping oxlint + oxfmt
+- **Tests**: Vitest + jsdom + `@testing-library/react`
+- **UI components**: **CossUI** (shadcn registry on **Base UI** primitives) — primitives live in `src/components/ui/`
+- **Email**: Nodemailer + AWS SES v2 transport, React Email for templates (`@react-email/components`)
+- **Storage**: Cloudflare R2 via Bun's native S3 API (`Bun.S3Client`)
+- **Image processing**: sharp (resize, format conversion)
+
+## Code Standards
+
+### Style Guide
+
+- 2-space indent, double quotes, no semicolons
+- Use `import type` for type-only imports (`verbatimModuleSyntax` is on)
+- Imports: prefer `#/...` over `@/*` (both resolve to `src/*`; `#/` works at runtime via `package.json#imports`)
+- Components must use arrow function expressions (`export const Foo = () => ...`), not function declarations — `func-style` lint rule
+- DB columns: camelCase (`text("createdAt")`, not `text("created_at")`). Raw SQL queries must double-quote mixed-case identifiers (`SELECT "createdAt"`); Drizzle handles this automatically
+- Use `String(formData.get("x") ?? "")` instead of `formData.get("x") as string` — avoids type assertions per project rules
+
+### Implementation Principles
+
+- Never add speculative error handling, retries, or protective logic
+- Never specify types and generics unless absolutely necessary
+- Never use type assertions, type casts (`as`), or non-null assertions (`!`) — oxlint blocks them. Use `?? ""` or a real type guard instead
+- Never use `any`; use real types or `unknown` as a last resort
+- Always use `id()` from `#/db/helpers` for table primary keys
+- Always run `bun run fix` after code changes and fix any remaining errors
+
+## UI Development
+
+### Component Strategy
+
+- Import CossUI primitives directly from `#/components/ui/<name>` — the full set is already installed
+- To add a component CossUI doesn't ship yet: `bunx --bun shadcn@latest add @coss/<name>` (first try), then `bunx --bun shadcn@latest add <name>` as a shadcn/Base-UI fallback
+- Style with Tailwind CSS v4 when no existing component fits
+- Use `lucide-react` for icons
+- Use `@tanstack/react-form` + `zod` v4 for forms
+- Zod works with TanStack Form via Standard Schema — no adapter package needed
+- Use coss `Form`, `Field`, `FieldLabel`, `FieldError` for form layout; use `<FieldError match>` to let TanStack Form control error visibility
+- Use `form.Subscribe selector={(s) => s.isSubmitting}` for submit button loading state
+- oxlint `no-children-prop` rule: use JSX children `<form.Field>{(field) => ...}</form.Field>`, not `children={(field) => ...}` prop
+
+### React Best Practices
+
+- Never manually optimize (`useMemo`, `useCallback`, `React.memo`) — trust React's defaults
+- Keep components pure: no side effects in render, no prop/state mutation
+- Avoid `useEffect` for data fetching — use route loaders, `createServerFn`, or derived state instead
+- Use `createServerFn` for mutations; use API route handlers (`server.handlers`) only when an external client needs a stable HTTP endpoint
+
+## Commands
+
+- `bun install` — install dependencies
+- `bun run dev` — start dev server on port 3000
+- `bun run build` — production build
+- `bun run preview` — preview the build
+- `bun run test` — run all Vitest tests
+- `bunx vitest run path/to/file.test.ts` — single test file
+- `bunx vitest run -t "test name"` — single test by name
+- `bun run fix` — auto-fix lint + format, then type check
+- `bun run auth:generate` — regenerate `src/db/auth-schema.ts`
+- `bun run db:push` — sync schema directly to the DB (dev iteration, no migration files written)
+- `bun run db:generate` — create a migration SQL file from the schema diff (use before shipping)
+- `bun run db:migrate` — apply pending migrations from `drizzle/`
+
+## Architecture
+
+### Routes
+
+File-based routes in `src/routes/`. `@tanstack/router-plugin` auto-generates `src/routeTree.gen.ts`
+
+- `src/routes/_authed.tsx` — pathless layout route protecting child routes; children go in `src/routes/_authed/`
+- When a route component needs `Route.useSearch()` but must be defined before `Route` (arrow expression + `func-style` rule), use `getRouteApi("/path")` from `@tanstack/react-router` to break the circular reference
+- Escape dots in filenames for routes with dots in the URL: `src/routes/sitemap[.]xml.ts` → `/sitemap.xml`
+
+### Database
+
+- `src/db/index.ts` — Drizzle client
+- `src/db/schema.ts` — app tables (currently empty)
+- `src/db/auth-schema.ts` — generated by `bun run auth:generate`; re-run after adding/removing a better-auth plugin, adding `additionalFields`, or a better-auth upgrade across a schema change
+- `src/db/helpers.ts` — exports `id()` (reusable PK column: 16-char base62 nanoid via `$defaultFn`) and `nanoid`
+
+### Auth config
+
+- `src/lib/auth.ts` — server instance; auth PKs use our `nanoid` via `advanced.database.generateId` so they match the app convention
+- `src/lib/auth-client.ts` — browser client (imports from `better-auth/react` for React hook support)
+- `src/lib/auth-session.ts` — `getSessionFn` (server function for session checks) and `sanitizeRedirect` (open-redirect prevention for auth redirects)
+- Import better-auth plugins from the barrel `better-auth/plugins`
+- When an `authClient.*` call needs custom headers, pass them via the `fetchOptions.headers` field
+
+### Bot protection
+
+- Cloudflare Turnstile via better-auth's `captcha` plugin protects `/request-password-reset` only — sign-up and sign-in are intentionally unprotected to minimize friction
+- `src/components/turnstile.tsx` — reusable widget wrapper
+
+### Environment variables
+
+- **Client-only** vars: use the `VITE_` prefix (standard Vite convention, auto-exposed on `import.meta.env`)
+- **Shared server+client** vars: no prefix; project them via a `define` entry in `vite.config.ts` so one var is the single source of truth instead of maintaining a `VITE_` duplicate in sync. `BETTER_AUTH_URL` is the canonical example — see `vite.config.ts` and `src/lib/auth-client.ts`
+
+### UI
+
+- `src/components/ui/` — CossUI primitives
+- `src/lib/utils.ts` — `cn()` helper (`tailwind-merge` + `clsx`) used by all UI components
+- `components.json` — shadcn CLI config, used when adding more components later
+
+### Email
+
+- `src/lib/mail.ts` — Nodemailer transporter (AWS SES v2); exports `sendMail()` with `from` pre-set from `EMAIL_FROM` env var
+- `src/emails/` — React Email templates (server-rendered to HTML strings, not browser components)
+- `src/emails/email-layout.tsx` — shared branded layout wrapper used by all email templates
+
+### Storage & images
+
+- `src/lib/storage.ts` — `Bun.S3Client` wrapper for R2; exports `uploadFile`, `deleteFile`, `getPublicUrl`, `getFile`
+- `src/lib/images.ts` — sharp-based image processing; `processImage(data, keyPrefix, variants, options?)` resizes + converts (webp default, configurable) and uploads all variants to R2. Exports an example `imageVariants` preset — replace or extend per your app's image types
+
+## What not to do
+
+- **Don't hand-edit generated files**: `src/db/auth-schema.ts`, `src/routeTree.gen.ts`
+- **Don't introduce `npm` / `pnpm` / `yarn`**. Bun only
+- **Don't import `pg` or `postgres` from `src/`** — runtime uses `drizzle-orm/bun-sql`. The `postgres` devDependency is for drizzle-kit only
+- **Don't use the AWS SDK for S3** (`@aws-sdk/client-s3`) — use `Bun.S3Client` for R2. Other AWS SDK clients (e.g. `@aws-sdk/client-sesv2` for email) are fine when no Bun-native alternative exists
+- **Don't install shadcn with Radix**. CossUI is set up on Base UI primitives; adding a Radix-based component would duplicate the primitive layer
+- **Don't add server-only env vars to `vite.config.ts` `define`** — that leaks them to the client bundle
+- **Don't use `serial` / `bigserial` primary keys** — use `id()` from `#/db/helpers`
+- **Don't name files `*.server.ts`** for `createServerFn` exports — TanStack Start's import-protection plugin blocks `.server.` files from client bundles, but `createServerFn` must be importable from both environments
+- **Don't use `eslint-disable` comments** — oxlint ignores them; disable rules in `.oxlintrc.json` instead

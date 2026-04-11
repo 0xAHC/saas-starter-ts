@@ -1,0 +1,28 @@
+// Ultracite oxfmt Configuration
+// https://oxc.rs/docs/guide/usage/formatter/config-file-reference.html
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": ["src/components/ui/**"],
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "bracketSpacing": true,
+  "endOfLine": "lf",
+  "sortImports": {
+    "ignoreCase": true,
+    "internalPattern": ["#/", "@/"],
+    "newlinesBetween": true,
+    "order": "asc",
+  },
+  "sortPackageJson": true,
+  "sortTailwindcss": {
+    "functions": ["cn", "clsx", "cva"],
+  },
+  "jsxSingleQuote": false,
+  "printWidth": 80,
+  "quoteProps": "as-needed",
+  "semi": false,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "useTabs": false,
+}
