@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starter font test</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      @font-face {
+        font-family: Starter;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("../public/fonts/starter.woff2") format("woff2-variations");
+      }
+      @font-face {
+        font-family: "Starter Heading";
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("../public/fonts/starter-heading.woff2") format("woff2");
+      }
+
+      :root {
+        color-scheme: light dark;
+        --border: color-mix(in srgb, currentColor 15%, transparent);
+        --muted: color-mix(in srgb, currentColor 55%, transparent);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 32px clamp(16px, 4vw, 48px);
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        max-width: 1400px;
+        margin-inline: auto;
+        line-height: 1.5;
+      }
+
+      header {
+        margin-bottom: 24px;
+      }
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .grid.triple {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .col {
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        min-width: 0;
+      }
+
+      .col h2 {
+        margin: 0 0 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .sample-starter {
+        font-family: Starter, sans-serif;
+      }
+      .sample-inter {
+        font-family: "Inter", sans-serif;
+      }
+      .sample-heading {
+        font-family: "Starter Heading", sans-serif;
+      }
+
+      section {
+        margin-top: 32px;
+      }
+      section > h3 {
+        margin: 0 0 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .row {
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--border);
+      }
+      .row:last-child {
+        border-bottom: 0;
+      }
+      .row .label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 2px;
+        font-family: ui-monospace, monospace;
+      }
+
+      .w100 {
+        font-weight: 100;
+      }
+      .w200 {
+        font-weight: 200;
+      }
+      .w300 {
+        font-weight: 300;
+      }
+      .w400 {
+        font-weight: 400;
+      }
+      .w500 {
+        font-weight: 500;
+      }
+      .w600 {
+        font-weight: 600;
+      }
+      .w700 {
+        font-weight: 700;
+      }
+      .w800 {
+        font-weight: 800;
+      }
+      .w900 {
+        font-weight: 900;
+      }
+
+      .size-sm {
+        font-size: 14px;
+      }
+      .size-md {
+        font-size: 18px;
+      }
+      .size-lg {
+        font-size: 28px;
+      }
+      .size-xl {
+        font-size: 48px;
+      }
+
+      .digit-row {
+        font-variant-numeric: tabular-nums;
+        font-size: 24px;
+        letter-spacing: 0.04em;
+      }
+
+      .note {
+        margin-top: 24px;
+        padding: 12px 16px;
+        background: color-mix(in srgb, currentColor 4%, transparent);
+        border-radius: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .note code {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Starter font test</h1>
+      <p>
+        Starter (self-hosted, Inter + open 6/9) vs Google Fonts Inter vs Starter
+        Heading (Cal Sans Geo Bold).
+      </p>
+    </header>
+
+    <section>
+      <h3>Digits — the whole point</h3>
+      <div class="grid">
+        <div class="col">
+          <h2>Starter</h2>
+          <div class="digit-row sample-starter">0 1 2 3 4 5 6 7 8 9</div>
+          <div class="digit-row sample-starter">6699 — 1969 — €6,969</div>
+          <div class="digit-row sample-starter">96.6% — 169,696 km</div>
+        </div>
+        <div class="col">
+          <h2>Google Fonts Inter</h2>
+          <div class="digit-row sample-inter">0 1 2 3 4 5 6 7 8 9</div>
+          <div class="digit-row sample-inter">6699 — 1969 — €6,969</div>
+          <div class="digit-row sample-inter">96.6% — 169,696 km</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Weight axis (100 → 900)</h3>
+      <div class="grid">
+        <div class="col">
+          <h2>Starter</h2>
+          <div class="row">
+            <div class="label">100 thin</div>
+            <div class="sample-starter size-md w100">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">200 extralight</div>
+            <div class="sample-starter size-md w200">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">300 light</div>
+            <div class="sample-starter size-md w300">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">400 regular</div>
+            <div class="sample-starter size-md w400">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">500 medium</div>
+            <div class="sample-starter size-md w500">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">600 semibold</div>
+            <div class="sample-starter size-md w600">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">700 bold</div>
+            <div class="sample-starter size-md w700">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">800 extrabold</div>
+            <div class="sample-starter size-md w800">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">900 black</div>
+            <div class="sample-starter size-md w900">
+              The quick brown fox 1969
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <h2>Google Fonts Inter</h2>
+          <div class="row">
+            <div class="label">100 thin</div>
+            <div class="sample-inter size-md w100">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">200 extralight</div>
+            <div class="sample-inter size-md w200">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">300 light</div>
+            <div class="sample-inter size-md w300">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">400 regular</div>
+            <div class="sample-inter size-md w400">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">500 medium</div>
+            <div class="sample-inter size-md w500">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">600 semibold</div>
+            <div class="sample-inter size-md w600">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">700 bold</div>
+            <div class="sample-inter size-md w700">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">800 extrabold</div>
+            <div class="sample-inter size-md w800">
+              The quick brown fox 1969
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">900 black</div>
+            <div class="sample-inter size-md w900">
+              The quick brown fox 1969
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Alphabet</h3>
+      <div class="grid">
+        <div class="col">
+          <h2>Starter</h2>
+          <div class="sample-starter size-lg">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+          <div class="sample-starter size-lg">abcdefghijklmnopqrstuvwxyz</div>
+        </div>
+        <div class="col">
+          <h2>Google Fonts Inter</h2>
+          <div class="sample-inter size-lg">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
+          <div class="sample-inter size-lg">abcdefghijklmnopqrstuvwxyz</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Latin-ext (EU market: Polish, Czech, German, Spanish, French, …)</h3>
+      <div class="grid">
+        <div class="col">
+          <h2>Starter</h2>
+          <div class="sample-starter size-md">
+            Łódź, Kraków, Gdańsk — ąćęłńóśźż
+          </div>
+          <div class="sample-starter size-md">
+            Česká republika, Praha — čďěňřšťůž
+          </div>
+          <div class="sample-starter size-md">München, Zürich, Köln — äöüß</div>
+          <div class="sample-starter size-md">España, Málaga — áéíóúñ¿¡</div>
+          <div class="sample-starter size-md">
+            Français, œuvre, naïve — àâçéèêëîïôûùüÿ
+          </div>
+          <div class="sample-starter size-md">Português — ãõçáéíóú</div>
+        </div>
+        <div class="col">
+          <h2>Google Fonts Inter</h2>
+          <div class="sample-inter size-md">
+            Łódź, Kraków, Gdańsk — ąćęłńóśźż
+          </div>
+          <div class="sample-inter size-md">
+            Česká republika, Praha — čďěňřšťůž
+          </div>
+          <div class="sample-inter size-md">München, Zürich, Köln — äöüß</div>
+          <div class="sample-inter size-md">España, Málaga — áéíóúñ¿¡</div>
+          <div class="sample-inter size-md">
+            Français, œuvre, naïve — àâçéèêëîïôûùüÿ
+          </div>
+          <div class="sample-inter size-md">Português — ãõçáéíóú</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Symbols &amp; punctuation</h3>
+      <div class="grid">
+        <div class="col">
+          <h2>Starter</h2>
+          <div class="sample-starter size-md">
+            ! " # $ % &amp; ' ( ) * + , - . / : ; &lt; = &gt; ? @ [ \ ] ^ _ ` {
+            | } ~
+          </div>
+          <div class="sample-starter size-md">
+            € $ £ ¥ ¢ © ® ™ § ¶ † ‡ • … ‰ ‹ › « » " " ' '
+          </div>
+        </div>
+        <div class="col">
+          <h2>Google Fonts Inter</h2>
+          <div class="sample-inter size-md">
+            ! " # $ % &amp; ' ( ) * + , - . / : ; &lt; = &gt; ? @ [ \ ] ^ _ ` {
+            | } ~
+          </div>
+          <div class="sample-inter size-md">
+            € $ £ ¥ ¢ © ® ™ § ¶ † ‡ • … ‰ ‹ › « » " " ' '
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Paragraph — body copy</h3>
+      <div class="grid">
+        <div class="col">
+          <h2>Starter</h2>
+          <p class="sample-starter size-sm">
+            Premium 2019 BMW M340i xDrive, 69,420 km — €36,900. V6 turbo, 369
+            hp, 0-100 km/h in 4.6 s. AWD, 8-speed auto, heated leather,
+            panoramic roof, Harman Kardon audio. Recent service at 65,000 km. No
+            accidents. Garage-kept. Available for inspection in Gdańsk.
+          </p>
+        </div>
+        <div class="col">
+          <h2>Google Fonts Inter</h2>
+          <p class="sample-inter size-sm">
+            Premium 2019 BMW M340i xDrive, 69,420 km — €36,900. V6 turbo, 369
+            hp, 0-100 km/h in 4.6 s. AWD, 8-speed auto, heated leather,
+            panoramic roof, Harman Kardon audio. Recent service at 65,000 km. No
+            accidents. Garage-kept. Available for inspection in Gdańsk.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Headings — Starter Heading (Cal Sans Geo Bold)</h3>
+      <div class="col">
+        <div class="sample-heading size-xl">Find your next car</div>
+        <div class="sample-heading size-lg">
+          69 models, 1996 listings, €6,969 avg
+        </div>
+        <div class="sample-heading size-md">
+          München • Praha • Gdańsk • España
+        </div>
+      </div>
+    </section>
+
+    <div class="note">
+      Open this file with <code>file://</code> directly — fonts load relatively
+      from <code>../public/fonts/</code>. Starter is variable wght 100–900,
+      Latin+Latin-ext, open 6/9 baked into default. Google Fonts Inter loads
+      from <code>fonts.googleapis.com</code>. Starter Heading is Cal Sans Geo
+      Bold.
+    </div>
+  </body>
+</html>

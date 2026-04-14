@@ -19,7 +19,6 @@
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1029.0",
     "@base-ui/react": "^1.3.0",
-    "@calcom/cal-sans-ui": "^1.3.0",
     "@marsidev/react-turnstile": "^1.5.0",
     "@react-email/components": "^1.0.12",
     "@tailwindcss/vite": "^4.1.18",

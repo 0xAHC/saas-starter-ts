@@ -1,14 +1,28 @@
 @import "tailwindcss";
-@import "@calcom/cal-sans-ui/ui.css";
+
+@font-face {
+  font-family: Starter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/starter.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Starter Heading";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/starter-heading.woff2") format("woff2");
+}
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --animate-skeleton: skeleton 2s -1s infinite linear;
   --animate-caret-blink: 1s ease-out infinite caret-blink;
-  --font-heading: "Cal Sans UI", sans-serif;
+  --font-heading:
+    "Starter Heading", Starter, ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
-  --font-sans: "Cal Sans UI", sans-serif;
+  --font-sans: Starter, ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
