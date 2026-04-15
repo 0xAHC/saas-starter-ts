@@ -45,7 +45,18 @@ export const Route = createRootRoute({
   head: () => {
     const base = seo()
     return {
-      links: [...base.links, { href: appCss, rel: "stylesheet" }],
+      links: [
+        ...base.links,
+        { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },
+        { href: "/favicon.ico", rel: "icon", type: "image/x-icon" },
+        {
+          href: "/apple-touch-icon.png",
+          rel: "apple-touch-icon",
+          sizes: "180x180",
+        },
+        { href: "/manifest.webmanifest", rel: "manifest" },
+        { href: appCss, rel: "stylesheet" },
+      ],
       meta: [
         { charSet: "utf-8" },
         { content: "width=device-width, initial-scale=1", name: "viewport" },

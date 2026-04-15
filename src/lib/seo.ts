@@ -1,6 +1,6 @@
 const SITE_NAME = "Acme"
 const DEFAULT_DESCRIPTION = "A modern SaaS application."
-const DEFAULT_OG_IMAGE = "/logo512.png"
+const DEFAULT_OG_IMAGE = "/icon-512.png"
 
 export const SITE_ORIGIN = (import.meta.env.BETTER_AUTH_URL ?? "").replace(
   /\/$/,
