@@ -6,18 +6,20 @@ Build the self-contained woff2 fonts used by the app:
   six/nine glyphs via cmap remap — no runtime font-feature-settings needed.
   Source: Inter (rsms) via the inter-ui npm tarball.
 
-- <brand>-heading.woff2: display face used for headings. Source: Cal Sans Geo
-  Bold via the @calcom/cal-sans-ui npm tarball.
+- <brand>-heading.woff2: display face used for headings. Source: Cal Sans UI
+  Text Bold from the latest calcom/sans-ui GitHub release (webfonts.zip).
 
-Downloads the source fonts from the npm registry on each run, so the script
-has no local dependency on node_modules.
+Downloads the source fonts on each run, so the script has no local dependency
+on node_modules.
 
 Run: uv run --with fonttools --with brotli scripts/generate-font.py
 """
 
 import io
+import json
 import tarfile
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from fontTools.otlLib.builder import buildStatTable
@@ -53,12 +55,25 @@ LATIN_PLUS_LATIN_EXT = sorted(
 )
 
 
-def fetch_font(tarball_url: str, member: str) -> io.BytesIO:
-    print(f"  fetching {member} from {tarball_url}")
-    with urllib.request.urlopen(tarball_url) as r:
-        tar_bytes = r.read()
-    with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tar:
+def fetch_font(archive_url: str, member: str) -> io.BytesIO:
+    print(f"  fetching {member} from {archive_url}")
+    with urllib.request.urlopen(archive_url) as r:
+        data = r.read()
+    if archive_url.endswith(".zip"):
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            return io.BytesIO(zf.read(member))
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
         return io.BytesIO(tar.extractfile(tar.getmember(member)).read())
+
+
+def github_latest_asset(repo: str, asset_name: str) -> str:
+    api = f"https://api.github.com/repos/{repo}/releases/latest"
+    with urllib.request.urlopen(api) as r:
+        release = json.load(r)
+    for asset in release["assets"]:
+        if asset["name"] == asset_name:
+            return asset["browser_download_url"]
+    raise RuntimeError(f"{asset_name} not in {repo}@{release['tag_name']}")
 
 
 def freeze_features(font: TTFont, features: list[str]) -> None:
@@ -118,7 +133,7 @@ def strip_and_rename(font: TTFont, family: str) -> None:
 
 def build(
     *,
-    tarball: str,
+    archive: str,
     member: str,
     dst: Path,
     family: str,
@@ -128,7 +143,7 @@ def build(
     pin_axes: dict[str, float] | None = None,
 ) -> None:
     print(f"building {dst.name}")
-    font = TTFont(fetch_font(tarball, member))
+    font = TTFont(fetch_font(archive, member))
 
     options = Options()
     options.flavor = "woff2"
@@ -193,7 +208,7 @@ def build(
 
 
 build(
-    tarball="https://registry.npmjs.org/inter-ui/-/inter-ui-4.1.1.tgz",
+    archive="https://registry.npmjs.org/inter-ui/-/inter-ui-4.1.1.tgz",
     member="package/variable/InterVariable.woff2",
     dst=OUT_DIR / f"{BRAND.lower()}.woff2",
     family=BRAND,
@@ -209,8 +224,8 @@ build(
 )
 
 build(
-    tarball="https://registry.npmjs.org/@calcom/cal-sans-ui/-/cal-sans-ui-1.3.0.tgz",
-    member="package/dist/fonts/CalSansUI-GeoBold.woff2",
+    archive=github_latest_asset("calcom/sans-ui", "webfonts.zip"),
+    member="webfonts/CalSansUI-TextBold.woff2",
     dst=OUT_DIR / f"{BRAND.lower()}-heading.woff2",
     family=f"{BRAND} Heading",
     unicodes=LATIN_PLUS_LATIN_EXT,
